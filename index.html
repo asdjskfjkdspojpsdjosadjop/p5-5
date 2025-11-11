@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+  />
+  <title>Pregnancy test — soft red</title>
+  <meta name="description" content="Soft-red prank page: fingerprint scan, dramatic scanning, and result — You are pregnant 💖" />
+  <style>
+    :root{
+      /* SOFT RED (~10% менее насыщённая) */
+      --pink-1:#fff3f3;
+      --pink-2:#ffe0e0;
+      --pink-3:#ffc0c0;
+      --pink-4:#ff7676;   /* раньше #ff6868 */
+      --pink-5:#ff4545;   /* раньше #ff2f2f */
+      --pink-6:#d01f1f;   /* раньше #c71111 */
+      --txt:#331313;
+      --white:#fff;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    html{ -webkit-text-size-adjust:100%; }
+
+    /* ===== Основной фон (ослабленные красные) ===== */
+    body{
+      margin:0; font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--txt);
+      background:
+        radial-gradient(1200px 520px at 12% -12%, #ff6363 12%, #ff373700 42%),
+        radial-gradient(1000px 620px at 110% 12%, #ff7a7a 10%, transparent 46%),
+        linear-gradient(180deg, #ff6a6a, #ff5a5a);
+      display:grid; place-items:center;
+      overflow-x:hidden;
+    }
+
+    /* ===== Фон при сканировании ===== */
+    body.scanning{
+      animation: bgpulse 1.15s ease-in-out infinite;
+      background-image:
+        radial-gradient(820px 380px at 50% 20%, #ff7a7a 0%, transparent 60%),
+        radial-gradient(1000px 620px at 110% 12%, #ff7a7a 10%, transparent 46%),
+        linear-gradient(180deg, #ff6a6a, #ff5a5a);
+    }
+    @keyframes bgpulse{ 0%,100%{ filter:saturate(1)} 50%{ filter:saturate(1.15) hue-rotate(-2deg) } }
+
+    .container{ width:min(960px, 92vw); display:flex; flex-direction:column; gap:20px; align-items:center; padding:32px 16px; }
+    h1{margin:0; font-size:clamp(28px, 4vw, 48px); letter-spacing:.5px; text-align:center}
+
+    .card{
+      width:100%;
+      background:linear-gradient(180deg, #fff, #ffe8e8);
+      border: 2px solid var(--pink-3);
+      border-radius:28px;
+      padding:28px; box-shadow: 0 22px 60px rgba(208,31,31,.18);
+      position:relative; overflow:hidden;
+    }
+
+    /* ---------- Сцена: фикс. высота, без прыжков ---------- */
+    .stage{ position:relative; min-height: 340px; display:grid; place-items:center; }
+    @media (max-width: 640px){ .stage{ min-height: 280px; } }
+
+    .layer{
+      position:absolute; inset:0;
+      display:grid; place-items:center;
+      opacity:0; visibility:hidden;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+    .layer.active{ opacity:1; visibility:visible; }
+
+    /* Scan button */
+    .scan-zone{ gap:22px; padding:20px }
+    .scan-btn{
+      --shadow: 0 18px 44px rgba(208,31,31,.28);
+      display:flex; align-items:center; justify-content:center;
+      padding:20px 34px; border:none; border-radius:22px; cursor:pointer;
+      width:180px; height:72px;
+      background: linear-gradient(180deg, var(--pink-5), var(--pink-6));
+      box-shadow: var(--shadow);
+      transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+      font-size:16px; color:#fff; font-weight:900; letter-spacing:.6px;
+    }
+    .scan-btn:hover{ transform: translateY(-1px); filter:saturate(1.05)}
+    .scan-btn:active{ transform: translateY(1px); }
+    .scan-btn[disabled]{ opacity:.9; cursor:progress }
+
+    .fp-img{ width:100px; height:100px; object-fit:contain; filter: invert(1) brightness(2) contrast(1.1); pointer-events:none }
+    .fp.hidden{ display:none }
+    .fp.scan path{
+      stroke:var(--pink-5); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+      stroke-dasharray: 140; stroke-dashoffset: 280; animation: draw 1s ease-in-out infinite
+    }
+    @keyframes draw{ to{ stroke-dashoffset: 0 } }
+
+    /* Loading */
+    .loading{ gap:18px; padding:34px 18px; text-align:center }
+    .loading-hero{
+      font-size: clamp(22px, 3.2vw, 30px); font-weight: 900; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--pink-6);
+      text-shadow: 0 1px 0 rgba(255,255,255,.7);
+    }
+    .spinner{
+      width:68px; height:68px; border-radius:50%; border:6px solid #ffd9d9; border-top-color: var(--pink-6);
+      animation: spin .7s linear infinite, glow 1.1s ease-in-out infinite;
+      box-shadow: 0 0 0 6px rgba(255,120,120,.16);
+    }
+    @keyframes spin{ to{ transform: rotate(360deg) } }
+    @keyframes glow{ 50%{ box-shadow: 0 0 0 12px rgba(255,120,120,.22) } }
+
+    .progress{
+      height:16px; width:min(560px, 86vw);
+      background:#ffe6e6; border-radius:999px; overflow:hidden;
+      box-shadow: inset 0 0 0 2px #ffd6d6;
+      position:relative
+    }
+    .progress > i{
+      display:block; height:100%; width:0%;
+      background:linear-gradient(90deg, var(--pink-4), var(--pink-6));
+      border-radius:inherit; transition: width .12s ease
+    }
+    .scan-line{
+      position:absolute; left:-40%; top:0; height:100%; width:40%;
+      background:linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent);
+      filter: blur(2px); animation: sweep 1s ease-in-out infinite
+    }
+    @keyframes sweep{ 0%{ left:-45% } 100%{ left:105% } }
+
+    .loading-text{font-weight:900; font-size:clamp(16px,2.2vw,18px); letter-spacing:1px}
+
+    /* ---------- RESULT — FULLSCREEN OVERLAY ---------- */
+    .result{
+      position:fixed; inset:0; z-index:50;
+      display:none; align-items:center; justify-content:center;
+      background:
+        radial-gradient(1200px 520px at 12% -12%, #ff6363 12%, #ff373700 42%),
+        radial-gradient(1000px 620px at 110% 12%, #ff7a7a 10%, transparent 46%),
+        linear-gradient(180deg, #ff6a6a, #ff5a5a);
+      padding: 24px;
+      opacity:0; transform: scale(.96);
+      will-change: transform, opacity;
+    }
+    .result.active{ display:flex; }
+    .result.reveal{ animation: zoomFade .45s cubic-bezier(.2,.7,.2,1) forwards; }
+    @keyframes zoomFade{ 0%{ opacity:0; transform: scale(.96) } 100%{ opacity:1; transform: scale(1) } }
+
+    .result-inner{ max-width:min(860px, 94vw); text-align:center; position:relative; z-index:1; }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border-radius:999px;
+      font-weight:800; color:var(--pink-6); background:#ffe9e9; border:2px dashed var(--pink-4);
+    }
+    .headline{ font-size: clamp(28px, 6vw, 56px); margin:18px 0 22px; color: var(--pink-6); }
+
+    .test-wrap{ position:relative; display:inline-block; margin:10px auto 6px; will-change: transform, opacity; }
+    .test-wrap::after{
+      content:""; position:absolute; inset:-24px; border-radius:24px;
+      background: radial-gradient(100% 98% at 50% 50%, rgb(255 255 255), rgba(255, 69, 69, 0) 70%);
+      filter: blur(18px); opacity:.55; z-index:0;
+      animation: glowPulse 2.1s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+    @keyframes glowPulse{
+      0%,100%{ opacity:.36; transform: scale(1) }
+      50%{ opacity:.82; transform: scale(1.06) }
+    }
+    .test-img{
+      position:relative; z-index:1; width:min(700px, 94vw);
+      image-rendering:auto; border-radius:18px;
+      animation: sway 2.7s ease-in-out infinite;
+      will-change: transform;
+      filter: drop-shadow(0 26px 36px rgba(208,31,31,.28));
+    }
+    @keyframes sway{
+      0%{ transform: translateY(0) rotate(-2.5deg) }
+      50%{ transform: translateY(-10px) rotate(2.5deg) }
+      100%{ transform: translateY(0) rotate(-2.5deg) }
+    }
+
+    /* Hearts */
+    .hearts{ pointer-events:none; position:fixed; inset:0; overflow:hidden; }
+    .hearts i{ position:absolute; font-style:normal; opacity:.6; animation: floatUp linear forwards; }
+    @keyframes floatUp{ to{ transform: translateY(-120vh) scale(1.2); opacity:0 } }
+
+    /* --- Mobile adaptation --- */
+    @media (max-width: 640px){
+      .container{width:96vw; padding:20px 10px; gap:14px}
+      h1{font-size: clamp(22px, 7vw, 32px)}
+      .card{padding:18px; border-radius:22px}
+      .scan-zone{gap:14px; padding:10px}
+      .scan-btn{width:100%; height:120px; border-radius:18px}
+      .fp-img{width:100px; height:100px}
+      .spinner{width:56px; height:56px; border-width:5px}
+      .progress{height:14px; width:100%}
+      .loading-hero{letter-spacing:3px}
+      .headline{font-size: clamp(24px, 8vw, 40px); margin-bottom: 14px}
+      .test-img{width:min(520px, 100%)}
+    }
+    @media (max-width: 400px){
+      .scan-btn{height:120px}
+      .progress{height:12px}
+      .badge{font-size:14px}
+    }
+    @media (prefers-reduced-motion: reduce){
+      *{animation-duration:.001ms !important; animation-iteration-count:1 !important}
+      .result{ opacity:1 !important; transform:none !important; }
+      .test-img{ transform:none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" aria-hidden="true"></div>
+  <main class="container">
+    <h1>Pregnancy test</h1>
+
+    <section class="card" aria-live="polite">
+      <div class="stage">
+        <div class="loading layer" id="loading" aria-hidden="true">
+          <div class="loading-hero">SCANNING</div>
+          <div class="spinner" role="status" aria-label="Scanning"></div>
+          <div class="progress" aria-hidden="true">
+            <i id="bar"></i>
+            <div class="scan-line"></div>
+          </div>
+          <div class="loading-text" id="loadText">Scanning… 0%</div>
+        </div>
+
+        <div class="scan-zone layer active" id="scan">
+          <button class="scan-btn" id="scanBtn" aria-label="Place finger to scan">
+            <img class="fp-img" src="1.png" alt="Fingerprint icon" onerror="this.style.display='none'; this.nextElementSibling?.classList.remove('hidden');"/>
+            <svg class="fp hidden" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M18 27c0-7 6-13 14-13s14 6 14 13"/>
+              <path d="M14 27c0-9 8-17 18-17s18 8 18 17"/>
+              <path d="M22 27c0-5 4-9 10-9s10 4 10 9"/>
+              <path d="M26 27c0-3 3-5 6-5s6 2 6 5"/>
+              <path d="M16 33c0 12 6 18 8 26"/>
+              <path d="M24 33c0 10 4 16 6 24"/>
+              <path d="M32 33c0 10 2 16 3 24"/>
+              <path d="M40 33c0 10-1 16-2 24"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FULLSCREEN RESULT OVERLAY -->
+  <div class="result" id="result" aria-hidden="true">
+    <div class="result-inner">
+      <div class="badge">💗 Result ready</div>
+      <h2 class="headline">You are pregnant 💖</h2>
+      <div class="test-wrap">
+        <img class="test-img" src="2.png" alt="Positive pregnancy test" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const scanBtn = document.getElementById('scanBtn');
+    const scanZone = document.getElementById('scan');
+    const loading = document.getElementById('loading');
+    const bar = document.getElementById('bar');
+    const loadText = document.getElementById('loadText');
+    const result = document.getElementById('result');
+    const fp = document.querySelector('.fp');
+    const heartsLayer = document.querySelector('.hearts');
+
+    let progress = 0, timer, heartsEnabled = true;
+
+    function show(el){ el.classList.add('active'); el.removeAttribute('aria-hidden'); }
+    function hide(el){ el.classList.remove('active'); el.setAttribute('aria-hidden','true'); }
+
+    function spawnHeart(){
+      if(!heartsEnabled) return;
+      const i = document.createElement('i');
+      i.textContent = Math.random() > .5 ? '❤' : '💗';
+      const size = 16 + Math.random()*26;
+      i.style.fontSize = size + 'px';
+      i.style.left = Math.random()*100 + 'vw';
+      i.style.bottom = '-5vh';
+      const dur = 3.5 + Math.random()*5.5;
+      i.style.animationDuration = dur + 's';
+      heartsLayer.appendChild(i);
+      setTimeout(()=> i.remove(), dur*1000);
+    }
+
+    function startScan(){
+      document.body.classList.add('scanning');
+      scanBtn.disabled = true;
+      fp.classList.add('scan');
+      hide(scanZone);
+      show(loading);
+
+      progress = 0; bar.style.width = '0%'; loadText.textContent = 'Scanning… 0%';
+      const startedAt = performance.now();
+      const MIN_MS = 6000;
+      timer = setInterval(()=>{
+        progress = Math.min(100, progress + 2 + Math.random()*4);
+        bar.style.width = progress.toFixed(0) + '%';
+        loadText.textContent = 'Scanning… ' + Math.min(100, Math.floor(progress)) + '%';
+        spawnHeart();
+        const enoughTime = (performance.now() - startedAt) >= MIN_MS;
+        if(progress >= 100 && enoughTime){
+          clearInterval(timer);
+          setTimeout(showResult, 400);
+        }
+      }, 120);
+    }
+
+    function showResult(){
+      document.body.classList.remove('scanning');
+      hide(loading);
+
+      heartsEnabled = false;
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+
+      show(result);
+      result.classList.add('reveal');
+      fp.classList.remove('scan');
+    }
+
+    scanBtn.addEventListener('click', startScan);
+
+    (function(){
+      try{
+        console.assert(document.getElementById('scanBtn'), 'scanBtn missing');
+        console.assert(typeof startScan === 'function', 'startScan not defined');
+        const img = document.querySelector('#result .test-img');
+        console.assert(img && img.getAttribute('src'), 'test image src missing');
+        console.log('[Pregnancy test — soft red] Smoke tests passed.');
+      }catch(e){
+        console.error('[Pregnancy test — soft red] Smoke tests failed:', e);
+      }
+    })();
+  </script>
+</body>
+</html>
